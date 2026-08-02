@@ -12,16 +12,17 @@ Learn more at [appdeploy.ai](https://appdeploy.ai).
 |----------|------|--------|
 | Claude Code | [`skills/claude/`](./skills/claude/) | [Claude Skills](https://github.com/anthropics/skills) |
 | OpenAI Codex | [`skills/openai/`](./skills/openai/) | [OpenAI Agent Skills](https://github.com/openai/skills) |
+| JetBrains AI Assistant | [`skills/jetbrains/`](./skills/jetbrains/) | [JetBrains skills catalog](https://github.com/JetBrains/skills) |
 
 ## Quick Start
 
 ### Claude Code
 
-Copy `skills/claude/SKILL.md` into your project's `.claude/skills/` directory:
+Copy `skills/claude/SKILL.md` into your project's `.claude/skills/appdeploy/` directory:
 
 ```bash
-mkdir -p .claude/skills
-cp skills/claude/SKILL.md .claude/skills/appdeploy.md
+mkdir -p .claude/skills/appdeploy
+cp skills/claude/SKILL.md .claude/skills/appdeploy/SKILL.md
 ```
 
 ### OpenAI Codex
@@ -32,6 +33,10 @@ Copy the `skills/openai/` directory into your project's `.codex/skills/` directo
 mkdir -p .codex/skills/appdeploy
 cp -r skills/openai/* .codex/skills/appdeploy/
 ```
+
+### JetBrains AI Assistant
+
+`skills/jetbrains/` packages the same skill in the [JetBrains skills catalog](https://github.com/JetBrains/skills) format. In JetBrains IDEs, skills are managed under **Settings | Tools | AI Assistant | Skills**.
 
 ## MCP Server
 
