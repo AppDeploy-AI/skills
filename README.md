@@ -28,7 +28,7 @@ cp skills/claude/SKILL.md .claude/skills/appdeploy/SKILL.md
 
 ### Performance optimization skill
 
-`skills/optimize/` teaches the agent to find and fix the 17 most common performance issues in AppDeploy apps (full-table scans, truncated list reads, N+1 queries, unbatched writes, polling, unbounded growth, and more). Install it next to the main skill:
+`skills/optimize/` teaches the agent to find and fix the 16 most common performance issues in AppDeploy apps (full-table scans, truncated list reads, N+1 queries, unbatched writes, polling, unbounded growth, and more). Install it next to the main skill:
 
 ```bash
 mkdir -p .claude/skills/appdeploy-optimize

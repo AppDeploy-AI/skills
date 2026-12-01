@@ -19,7 +19,7 @@ Review an AppDeploy app for the data-access and request patterns that make it sl
 costly or silently wrong as its data grows, then fix them without losing existing data.
 
 The issue catalog in [references/issue-catalog.md](references/issue-catalog.md) lists
-the 17 issue types (C1-C17) found when reviewing real AppDeploy apps, with how to
+the 16 issue types (C1-C15) found when reviewing real AppDeploy apps, with how to
 detect each one, why it hurts, and the fix. Read it before starting the review.
 
 ## Facts about the SDK that drive every fix
@@ -78,10 +78,9 @@ Rank the confirmed findings by **frequency × growth**:
 1. **Correctness first:** a truncated scan (C2) on data that can exceed one page returns
    wrong answers today or soon.
 2. A scan or N+1 on a hot path (auth middleware, a frequent cron, a polled GET).
-3. Scans of growth tables (C15).
+3. Scans of growth tables (C14).
 4. Batching and latency fixes (C4-C6, C9, C10).
-5. Hygiene (C7, C8, C11, C12, C16, C17). C13 matters only if the app really
-   subscribes and notifies (`notifySubscribers` calls plus client subscriptions); otherwise it is latent.
+5. Hygiene (C7, C8, C11, C12, C15, C16).
 
 Present the ranked list to the user, with file:line, the issue id, the impact and the
 proposed fix, before making large changes. Small, local batching fixes can go straight in.
@@ -114,7 +113,7 @@ Summarize for the user:
 - the issues left, with the reason
 - any backfill still running, and when it is safe to remove the fallback code
 
-## Quick reference: the 17 issue types
+## Quick reference: the 16 issue types
 
 | Id | Issue | Signal |
 |---|---|---|
@@ -130,10 +129,9 @@ Summarize for the user:
 | C10 | Client-side N+1 / paging everything | an `api.get/post` per item, or walking every page before render |
 | C11 | Aggressive client polling | `setInterval(load, ≤15000)` |
 | C12 | High-frequency crons | `cron.json` entries at `*/5` or faster doing scans; leftover QA/test crons |
-| C13 | Realtime subscriptions template scan | `realtime-subscribers.ts` `listSubscriptions()` with `limit: 1000` |
-| C14 | Files proxied through the backend as base64 | `FileReader`/`toDataURL` → JSON body → `storage.write` |
-| C15 | Append-only tables that are also scanned | log/visit/message tables with adds, no deletes, and a scan |
-| C16 | Unbounded array inside one record | `record: { items: [...old.items, x] }` |
-| C17 | Large inline data in the backend bundle | backend source files of hundreds of KiB of data |
+| C13 | Files proxied through the backend as base64 | `FileReader`/`toDataURL` → JSON body → `storage.write` |
+| C14 | Append-only tables that are also scanned | log/visit/message tables with adds, no deletes, and a scan |
+| C15 | Unbounded array inside one record | `record: { items: [...old.items, x] }` |
+| C16 | Large inline data in the backend bundle | backend source files of hundreds of KiB of data |
 
 Detection commands, explanations and code fixes are in the catalog.

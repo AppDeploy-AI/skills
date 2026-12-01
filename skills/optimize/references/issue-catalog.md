@@ -8,8 +8,8 @@ Each entry gives:
 Grep hits are candidates; read the code before reporting one. The ids match the
 quick-reference table in `SKILL.md`.
 
-Most common in real apps, in order: C1, C2, C10, C14, C7, C5, then C4, C9, C12, C8,
-C3, C15, C11, C6, C16, C17. (C13 is present in many apps but usually unused.)
+Most common in real apps, in order: C1, C2, C10, C13, C7, C5, then C4, C9, C12, C8,
+C3, C14, C11, C6, C15, C16.
 
 ---
 
@@ -176,7 +176,7 @@ const [ok] = await db.tx.update('docs', [{ id, record: next, if: { revision: cur
   check whether child tables that store `<parent>Id` are cleaned up too.
 - `rg -n "storage\.write" backend/` with no matching `storage\.delete`
 
-**Why it hurts:** child rows and files accumulate, scans (C1/C15) get slower, and
+**Why it hurts:** child rows and files accumulate, scans (C1/C14) get slower, and
 storage cost grows.
 
 **Fix:** delete the children in the same `db.transact` as the parent, or at least
@@ -240,59 +240,7 @@ bucket. Lengthen intervals where the product allows it, and remove test crons.
 
 ---
 
-## C13 · Realtime subscriptions template scan
-
-**Detect**
-```bash
-rg -n "listSubscriptions|entity_subscriptions" backend/
-```
-The generated `backend/realtime-subscribers.ts` lists `entity_subscriptions` with
-`limit: 1000` and filters in memory in `notifySubscribers`, `removeSubscriptions` and
-`removeSubscriptionsByConnection`.
-
-**Why it hurts:** every notify scans the table, and past 1000 rows (stale connections
-accumulate) subscribers stop receiving updates, silently. Many apps carry this file without
-ever subscribing anyone. Fix it when the app calls `notifySubscribers` and clients subscribe.
-
-**Fix:** key the subscriptions by entity, plus a per-connection index for cleanup:
-```ts
-const entityTable = (type: string, id: string) => `subs_${safe(type)}_${safe(id)}`;
-const CONN = 'subs_by_connection';
-
-export async function addSubscription(type: string, id: string, connectionId: string) {
-  const [conn] = await db.get<{ keys: string[] }>(CONN, [connectionId]);
-  const key = `${type}:${id}`;
-  await db.transact([
-    db.tx.update(entityTable(type, id), [{ id: connectionId, record: { createdAt: Date.now() } }]),
-    db.tx.update(CONN, [{ id: connectionId, record: { keys: [...new Set([...(conn?.keys ?? []), key])] } }]),
-  ]);
-}
-
-export async function notifySubscribers(type: string, id: string, payload: unknown, exclude?: string) {
-  const ids: string[] = [];
-  let nextToken: string | undefined;
-  do {                                     // reads only this entity's subscribers
-    const page = await db.list(entityTable(type, id), { limit: 500, nextToken, appdeploy_system_id: true });
-    ids.push(...page.items.map(s => s.__appdeploy_ddb_id).filter(c => c !== exclude));
-    nextToken = page.nextToken;
-  } while (nextToken);
-  if (ids.length) await ws.send(ids, { v: 1, type: 'entity.update', payload: { entity_type: type, entity_id: id, data: payload } });
-}
-
-export async function removeSubscriptionsByConnection(connectionId: string) {
-  const [conn] = await db.get<{ keys: string[] }>(CONN, [connectionId]);
-  for (const key of conn?.keys ?? []) {
-    const [type, id] = key.split(':');
-    await db.delete(entityTable(type, id), [connectionId]);
-  }
-  await db.delete(CONN, [connectionId]);
-}
-```
-Also call `removeSubscriptionsByConnection` when a single-connection `ws.send` returns `gone: true`.
-
----
-
-## C14 · Files proxied through the backend as base64
+## C13 · Files proxied through the backend as base64
 
 **Detect**
 ```bash
@@ -313,7 +261,7 @@ limits (apps end up chunking uploads), and base64 stored in records bloats every
 
 ---
 
-## C15 · Append-only tables that are also scanned
+## C14 · Append-only tables that are also scanned
 
 **Detect:** tables named like `*log*`, `*visit*`, `*event*`, `*message*`,
 `*notification*`, `*audit*`, `*history*` that have `db.add` but no `db.delete`
@@ -327,7 +275,7 @@ add retention: a daily cron that deletes, in pages, the partitions older than N 
 
 ---
 
-## C16 · Unbounded array inside one record
+## C15 · Unbounded array inside one record
 
 **Detect**
 ```bash
@@ -342,7 +290,7 @@ per event), plus a small summary record if you need counts.
 
 ---
 
-## C17 · Large inline data in the backend bundle
+## C16 · Large inline data in the backend bundle
 
 **Detect**
 ```bash
