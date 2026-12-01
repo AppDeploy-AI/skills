@@ -8,8 +8,8 @@ Each entry gives:
 Grep hits are candidates; read the code before reporting one. The ids match the
 quick-reference table in `SKILL.md`.
 
-Most common in real apps, in order: C1, C2, C10, C14, C7, C13, C5, then C4, C9, C12, C8,
-C3, C15, C11, C6, C16, C17.
+Most common in real apps, in order: C1, C2, C10, C14, C7, C5, then C4, C9, C12, C8,
+C3, C15, C11, C6, C16, C17. (C13 is present in many apps but usually unused.)
 
 ---
 
@@ -251,7 +251,8 @@ The generated `backend/realtime-subscribers.ts` lists `entity_subscriptions` wit
 `removeSubscriptionsByConnection`.
 
 **Why it hurts:** every notify scans the table, and past 1000 rows (stale connections
-accumulate) subscribers stop receiving updates, silently.
+accumulate) subscribers stop receiving updates, silently. Many apps carry this file without
+ever subscribing anyone. Fix it when the app calls `notifySubscribers` and clients subscribe.
 
 **Fix:** key the subscriptions by entity, plus a per-connection index for cleanup:
 ```ts

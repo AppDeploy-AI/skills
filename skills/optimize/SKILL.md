@@ -78,9 +78,10 @@ Rank the confirmed findings by **frequency × growth**:
 1. **Correctness first:** a truncated scan (C2) on data that can exceed one page returns
    wrong answers today or soon.
 2. A scan or N+1 on a hot path (auth middleware, a frequent cron, a polled GET).
-3. Scans of growth tables (C15) and template-level scans (C13).
+3. Scans of growth tables (C15).
 4. Batching and latency fixes (C4-C6, C9, C10).
-5. Hygiene (C7, C8, C11, C12, C16, C17).
+5. Hygiene (C7, C8, C11, C12, C16, C17). C13 matters only if the app really
+   subscribes and notifies (`notifySubscribers` calls plus client subscriptions); otherwise it is latent.
 
 Present the ranked list to the user, with file:line, the issue id, the impact and the
 proposed fix, before making large changes. Small, local batching fixes can go straight in.
