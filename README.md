@@ -13,6 +13,7 @@ Learn more at [appdeploy.ai](https://appdeploy.ai).
 | Claude Code | [`skills/claude/`](./skills/claude/) | [Claude Skills](https://github.com/anthropics/skills) |
 | OpenAI Codex | [`skills/openai/`](./skills/openai/) | [OpenAI Agent Skills](https://github.com/openai/skills) |
 | JetBrains AI Assistant | [`skills/jetbrains/`](./skills/jetbrains/) | [JetBrains skills catalog](https://github.com/JetBrains/skills) |
+| Any (performance review) | [`skills/optimize/`](./skills/optimize/) | Agent Skills (`SKILL.md` + `references/`) |
 
 ## Quick Start
 
@@ -23,6 +24,15 @@ Copy `skills/claude/SKILL.md` into your project's `.claude/skills/appdeploy/` di
 ```bash
 mkdir -p .claude/skills/appdeploy
 cp skills/claude/SKILL.md .claude/skills/appdeploy/SKILL.md
+```
+
+### Performance optimization skill
+
+`skills/optimize/` teaches the agent to find and fix the 17 most common performance issues in AppDeploy apps (full-table scans, truncated list reads, N+1 queries, unbatched writes, polling, unbounded growth, and more). Install it next to the main skill:
+
+```bash
+mkdir -p .claude/skills/appdeploy-optimize
+cp -r skills/optimize/* .claude/skills/appdeploy-optimize/
 ```
 
 ### OpenAI Codex
